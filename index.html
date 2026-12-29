@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="מחשבון פיננסי">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="apple-touch-icon" href="./icon-192.png">
+    <title>מחשבון פיננסי חכם</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts: Heebo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Heebo', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        body {
+            font-family: 'Heebo', sans-serif;
+            background-color: #f1f5f9;
+        }
+        /* Hide scrollbars on mobile tab bar */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Clean custom scrollbar for tables */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f8fafc;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Hide number spinners */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Header & Navigation -->
+    <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-3">
+            <!-- Brand -->
+            <div class="flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="bg-emerald-500 p-2.5 rounded-xl shadow-md flex-shrink-0">
+                        <svg class="w-6 h-6 text-slate-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">מחשבון פיננסי חכם</h1>
+                        <p class="text-xs text-slate-400">הלוואות • בלון • מחשבון הפוך • תשואה • שכר ברוטו-נטו</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Exactly 5 Clear Tabs -->
+            <nav class="flex overflow-x-auto gap-2 mt-4 pb-1 no-scrollbar" id="tabs-nav" aria-label="תפריט מחשבונים">
+                <button type="button" data-tab="spitzer" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 bg-sky-600 text-white shadow-sm">
+                    1. הלוואה שפיצר
+                </button>
+                <button type="button" data-tab="balloon" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white">
+                    2. שפיצר + בלון
+                </button>
+                <button type="button" data-tab="reverse" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white">
+                    3. מחשבון הפוך
+                </button>
+                <button type="button" data-tab="yield" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white">
+                    4. מחשבון תשואה
+                </button>
+                <button type="button" data-tab="salary" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 bg-slate-800 text-emerald-300 hover:bg-slate-700 hover:text-white border border-emerald-500/30">
+                    5. שכר ברוטו-נטו
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Validation / Info Banner -->
+        <div id="error-banner" class="hidden bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-xl text-sm font-medium flex items-center gap-2 shadow-sm">
+            <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <span id="error-text"></span>
+        </div>
+
+        <!-- Top Grid: Inputs & Summary/Results -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- Inputs Card -->
+            <section class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+
+                <!-- 1. Spitzer Loan Inputs -->
+                <div id="panel-spitzer" class="tab-panel space-y-5">
+                    <div class="border-b border-slate-100 pb-3">
+                        <h2 class="text-lg font-bold text-slate-900">הלוואה שפיצר / קרן שווה</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">הזן את נתוני ההלוואה ובחר את שיטת ההחזר</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">שיטת החזר</label>
+                        <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
+                            <button type="button" data-group="spitzer-method" data-value="spitzer" class="method-btn py-2 px-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-sky-700 shadow-sm">
+                                החזרים תקופתיים שווים (שפיצר)
+                            </button>
+                            <button type="button" data-group="spitzer-method" data-value="equal_principal" class="method-btn py-2 px-2 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-600 hover:text-slate-900">
+                                קרן בתשלומים שווים
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="spitzer-amount" class="block text-sm font-semibold text-slate-700 mb-1.5">סכום הלוואה (₪)</label>
+                        <div class="relative">
+                            <input type="text" inputmode="decimal" dir="ltr" id="spitzer-amount" value="200,000" class="calc-input currency-input text-right w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none font-bold text-slate-800 transition-all">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">₪</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label for="spitzer-rate" class="block text-sm font-semibold text-slate-700 mb-1.5">ריבית שנתית (%)</label>
+                            <div class="relative">
+                                <input type="text" inputmode="decimal" dir="ltr" id="spitzer-rate" value="5.5" class="calc-input decimal-input text-right w-full pl-8 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none font-bold text-slate-800 transition-all">
+                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold">%</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="spitzer-months" class="block text-sm font-semibold text-slate-700 mb-1.5">תקופה (חודשים)</label>
+                            <input type="number" id="spitzer-months" value="60" min="1" max="480" step="1" class="calc-input w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none font-bold text-slate-800 transition-all">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Spitzer + Balloon Inputs -->
+                <div id="panel-balloon" class="tab-panel hidden space-y-5">
+                    <div class="border-b border-slate-100 pb-3">
+                        <h2 class="text-lg font-bold text-slate-900">הלוואת שפיצר + בלון</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">על סכום הבלון משולמת ריבית חודשית בלבד והקרן נפרעת בתשלום האחרון</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">שיטת החזר לחלק השוטף</label>
+                        <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
+                            <button type="button" data-group="balloon-method" data-value="spitzer" class="method-btn py-2 px-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-sky-700 shadow-sm">
+                                שפיצר
+                            </button>
+                            <button type="button" data-group="balloon-method" data-value="equal_principal" class="method-btn py-2 px-2 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-600 hover:text-slate-900">
+                                קרן שווה
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="balloon-total" class="block text-sm font-semibold text-slate-700 mb-1.5">סכום הלוואה כולל (₪)</label>
+                        <div class="relative">
+                            <input type="text" inputmode="decimal" dir="ltr" id="balloon-total" value="150,000" class="calc-input currency-input text-right w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none font-bold text-slate-800 transition-all">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">₪</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="balloon-amount" class="block text-sm font-semibold text-slate-700 mb-1.5">סכום בלון לסוף התקופה (₪)</label>
+                        <div class="relative">
+                            <input type="text" inputmode="decimal" dir="ltr" id="balloon-amount" value="50,000" class="calc-input currency-input text-right w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none font-bold text-slate-800 transition-all">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">₪</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label for="balloon-rate" class="block text-sm font-semibold text-slate-700 mb-1.5">ריבית שנתית (%)</label>
+                            <div class="relative">
+                                <input type="text" inputmode="decimal" dir="ltr" id="balloon-rate" value="6.0" class="calc-input decimal-input text-right w-full pl-8 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none font-bold text-slate-800 transition-all">
+                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold">%</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="balloon-months" class="block text-sm font-semibold text-slate-700 mb-1.5">תקופה (חודשים)</label>
+                            <input type="number" id="balloon-months" value="36" min="1" max="480" step="1" class="calc-input w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none font-bold text-slate-800 transition-all">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Reverse Loan Inputs -->
+                <div id="panel-reverse" class="tab-panel hidden space-y-5">
+                    <div class="border-b border-slate-100 pb-3">
+                        <h2 class="text-lg font-bold text-slate-900">מחשבון הלוואה הפוך</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">מצא את סכום הקרן המקורית (PV) ואת סך הריבית לפי החזר חודשי קבוע</p>
+                    </div>
+
+                    <div>
+                        <label for="reverse-pmt" class="block text-sm font-semibold text-slate-700 mb-1.5">החזר חודשי קבוע (₪)</label>
+                        <div class="relative">
+                            <input type="text" inputmode="decimal" dir="ltr" id="reverse-pmt" value="3,500" class="calc-input currency-input text-right w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none font-bold text-slate-800 transition-all">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">₪</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label for="reverse-rate" class="block text-sm font-semibold text-slate-700 mb-1.5">ריבית שנתית (%)</label>
+                            <div class="relative">
+                                <input type="text" inputmode="decimal" dir="ltr" id="reverse-rate" value="5.0" class="calc-input decimal-input text-right w-full pl-8 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none font-bold text-slate-800 transition-all">
+                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold">%</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="reverse-months" class="block text-sm font-semibold text-slate-700 mb-1.5">תקופה (חודשים)</label>
+                            <input type="number" id="reverse-months" value="60" min="1" max="480" step="1" class="calc-input w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none font-bold text-slate-800 transition-all">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Yield Calculator Inputs -->
+                <div id="panel-yield" class="tab-panel hidden space-y-5">
+                    <div class="border-b border-slate-100 pb-3">
+                        <h2 class="text-lg font-bold text-slate-900">מחשבון תשואה וריבית דריבית</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">השווה בין סך ההפקדות שלך לשווי התיק הצפוי לאורך השנים</p>
+                    </div>
+
+                    <div>
+                        <label for="yield-initial" class="block text-sm font-semibold text-slate-700 mb-1.5">השקעה ראשונית (₪)</label>
+                        <div class="relative">
+                            <input type="text" inputmode="decimal" dir="ltr" id="yield-initial" value="50,000" class="calc-input currency-input text-right w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none font-bold text-slate-800 transition-all">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">₪</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="yield-monthly" class="block text-sm font-semibold text-slate-700 mb-1.5">הפקדה חודשית (₪)</label>
+                        <div class="relative">
+                            <input type="text" inputmode="decimal" dir="ltr" id="yield-monthly" value="1,500" class="calc-input currency-input text-right w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none font-bold text-slate-800 transition-all">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">₪</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label for="yield-rate" class="block text-sm font-semibold text-slate-700 mb-1.5">תשואה שנתית צפויה (%)</label>
+                            <div class="relative">
+                                <input type="text" inputmode="decimal" dir="ltr" id="yield-rate" value="7.0" class="calc-input decimal-input text-right w-full pl-8 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none font-bold text-slate-800 transition-all">
+                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold">%</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="yield-years" class="block text-sm font-semibold text-slate-700 mb-1.5">טווח השקעה (שנים)</label>
+                            <input type="number" id="yield-years" value="10" min="1" max="80" step="1" class="calc-input w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none font-bold text-slate-800 transition-all">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. Gross-to-Net Salary Inputs -->
+                <div id="panel-salary" class="tab-panel hidden space-y-5">
+                    <div class="border-b border-slate-100 pb-3">
+                        <h2 class="text-lg font-bold text-slate-900">מחשבון שכר ברוטו-נטו</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">חישוב שקוף לפי מדרגות מס הכנסה, ביטוח לאומי, בריאות, פנסיה והשתלמות</p>
+                    </div>
+
+                    <div>
+                        <label for="salary-gross" class="block text-sm font-semibold text-slate-700 mb-1.5">שכר ברוטו חודשי (₪)</label>
+                        <div class="relative">
+                            <input type="text" inputmode="decimal" dir="ltr" id="salary-gross" value="20,000" class="calc-input currency-input text-right w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none font-bold text-slate-800 transition-all">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">₪</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label for="salary-points" class="block text-sm font-semibold text-slate-700 mb-1.5">נקודות זיכוי</label>
+                            <input type="text" inputmode="decimal" dir="ltr" id="salary-points" value="2.25" class="calc-input decimal-input text-right w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none font-bold text-slate-800 transition-all">
+                        </div>
+                        <div>
+                            <label for="salary-pension" class="block text-sm font-semibold text-slate-700 mb-1.5">פנסיה עובד (%)</label>
+                            <div class="relative">
+                                <input type="text" inputmode="decimal" dir="ltr" id="salary-pension" value="6" class="calc-input decimal-input text-right w-full pl-8 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none font-bold text-slate-800 transition-all">
+                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold">%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="salary-study" class="block text-sm font-semibold text-slate-700 mb-1.5">קרן השתלמות עובד (%)</label>
+                        <div class="relative">
+                            <input type="text" inputmode="decimal" dir="ltr" id="salary-study" value="2.5" class="calc-input decimal-input text-right w-full pl-8 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none font-bold text-slate-800 transition-all">
+                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold">%</span>
+                        </div>
+                    </div>
+
+                    <label class="flex items-start gap-3 p-3.5 bg-slate-50 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-100/80 transition-colors">
+                        <input type="checkbox" id="salary-study-cap" checked class="calc-input mt-0.5 w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                        <div>
+                            <span class="block text-sm font-semibold text-slate-800">הגבל קרן השתלמות לתקרת פטור (15,712 ₪)</span>
+                            <span class="block text-xs text-slate-500 mt-0.5">אם לא מסומן, ההפרשה תחושב על מלוא השכר ברוטו</span>
+                        </div>
+                    </label>
+                </div>
+
+            </section>
+
+            <!-- Results & Summary Cards -->
+            <section class="lg:col-span-7 space-y-6">
+                <!-- Summary Cards Grid -->
+                <div id="summary-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Populated via JS -->
+                </div>
+
+                <!-- Digital Payslip Card (Salary tab only) -->
+                <div id="payslip-card" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                    <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+                        <div>
+                            <h3 class="font-bold text-base sm:text-lg">תלוש שכר דיגיטלי (הערכה חודשית)</h3>
+                            <p class="text-xs text-slate-400">כולל נקודות זיכוי (₪242 לנקודה) וזיכוי מס 35% על פנסיה</p>
+                        </div>
+                        <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-bold px-3 py-1 rounded-full">
+                            ברוטו-נטו
+                        </span>
+                    </div>
+                    <div class="p-6 space-y-2.5 text-sm" id="payslip-body">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+
+                <!-- Chart Card -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+                    <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
+                        <h3 class="font-bold text-slate-800" id="chart-title">ניתוח גרפי</h3>
+                        <span class="text-xs font-medium text-slate-400" id="chart-subtitle">מתעדכן בזמן אמת</span>
+                    </div>
+                    <div class="relative w-full h-72 sm:h-80 flex items-center justify-center">
+                        <canvas id="mainChart"></canvas>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Amortization / Growth Table (Hidden in Salary tab) -->
+        <section id="table-card" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+                <div>
+                    <h3 class="font-bold text-slate-800" id="table-title">לוח סילוקין חודשי</h3>
+                    <p class="text-xs text-slate-500" id="table-subtitle">פירוט מלא לאורך כל התקופה</p>
+                </div>
+                <button type="button" id="toggle-table-btn" class="text-xs font-semibold text-sky-700 hover:text-sky-900 bg-sky-50 hover:bg-sky-100 px-3.5 py-2 rounded-xl transition-colors">
+                    הסתר טבלה
+                </button>
+            </div>
+            <div id="table-wrapper" class="overflow-x-auto overflow-y-auto max-h-96 custom-scrollbar">
+                <table class="w-full text-sm text-right border-collapse">
+                    <thead class="bg-slate-100 text-slate-700 sticky top-0 shadow-sm z-10" id="table-head">
+                        <!-- Populated via JS -->
+                    </thead>
+                    <tbody class="divide-y divide-slate-100" id="table-body">
+                        <!-- Populated via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-10 py-5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-500">
+            מחשבון פיננסי חכם • הנתונים המוצגים הינם לצורכי הדמיה והערכה בלבד ואינם מהווים ייעוץ פיננסי, מיסויי או תלוש שכר מחייב.
+        </div>
+    </footer>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // --- Application State ---
+            let activeTab = 'spitzer';
+            let spitzerMethod = 'spitzer';   // 'spitzer' | 'equal_principal'
+            let balloonMethod = 'spitzer';   // 'spitzer' | 'equal_principal'
+            let mainChartInstance = null;
+
+            // --- Safe Parsing & Formatting Helpers ---
+            function formatCurrency(num) {
+                if (typeof num !== 'number' || !isFinite(num) || isNaN(num)) {
+                    return '₪0';
+                }
+                return '₪' + Math.round(num).toLocaleString('he-IL');
+            }
+
+            function safeParseNumber(rawValue) {
+                if (typeof rawValue !== 'string') return 0;
+                // Remove commas and whitespace, keep digits and dot
+                const cleaned = rawValue.replace(/,/g, '').replace(/[^0-9.]/g, '');
+                if (cleaned === '' || cleaned === '.') return 0;
+                const parsed = parseFloat(cleaned);
+                if (isNaN(parsed) || !isFinite(parsed) || parsed < 0) return 0;
+                return parsed;
+            }
+
+            function safeParseInt(rawValue, minVal = 1, maxVal = 600) {
+                const parsed = Math.floor(safeParseNumber(String(rawValue || '')));
+                if (parsed < minVal) return minVal;
+                if (parsed > maxVal) return maxVal;
+                return parsed;
+            }
+
+            // Format currency inputs with commas and up to one decimal point safely
+            function formatCurrencyInput(input) {
+                const raw = input.value;
+                const cursor = input.selectionStart || 0;
+
+                // Count meaningful characters before cursor
+                const meaningfulBefore = raw.slice(0, cursor).replace(/[^0-9.]/g, '').length;
+
+                // Clean all invalid chars
+                let cleaned = raw.replace(/[^0-9.]/g, '');
+                const dotIdx = cleaned.indexOf('.');
+                let intPart = cleaned;
+                let decPart = null;
+
+                if (dotIdx !== -1) {
+                    intPart = cleaned.slice(0, dotIdx);
+                    decPart = cleaned.slice(dotIdx + 1).replace(/\./g, '');
+                }
+
+                // Strip leading zeros unless single 0 before decimal
+                intPart = intPart.replace(/^0+(?=\d)/, '');
+                if (intPart === '' && decPart !== null) {
+                    intPart = '0';
+                }
+                if (intPart !== '') {
+                    intPart = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+                }
+
+                const formatted = decPart !== null ? `${intPart}.${decPart}` : intPart;
+
+                if (input.value !== formatted) {
+                    input.value = formatted;
+                    let newPos = 0;
+                    let seen = 0;
+                    while (newPos < formatted.length && seen < meaningfulBefore) {
+                        if (/[0-9.]/.test(formatted[newPos])) {
+                            seen++;
+                        }
+                        newPos++;
+                    }
+                    try {
+                        input.setSelectionRange(newPos, newPos);
+                    } catch (_) {
+                        // Ignore selection range errors on unsupported inputs
+                    }
+                }
+            }
+
+            // Clean decimal-only inputs (percentages, credit points) without commas
+            function formatDecimalInput(input) {
+                const raw = input.value;
+                let cleaned = raw.replace(/[^0-9.]/g, '');
+                const dotIdx = cleaned.indexOf('.');
+                if (dotIdx !== -1) {
+                    cleaned = cleaned.slice(0, dotIdx + 1) + cleaned.slice(dotIdx + 1).replace(/\./g, '');
+                }
+                if (input.value !== cleaned) {
+                    input.value = cleaned;
+                }
+            }
+
+            function showError(message) {
+                const banner = document.getElementById('error-banner');
+                const text = document.getElementById('error-text');
+                if (message) {
+                    text.textContent = message;
+                    banner.classList.remove('hidden');
+                } else {
+                    banner.classList.add('hidden');
+                }
+            }
+
+            // --- Core Financial Math ---
+
+            function calcLoanSchedule(principal, annualRate, months, method) {
+                const monthlyRate = (annualRate / 100) / 12;
+                const schedule = [];
+                let balance = principal;
+                let totalInterest = 0;
+                let totalPayment = 0;
+                let cumPayment = 0;
+
+                if (method === 'spitzer') {
+                    const pmt = monthlyRate === 0
+                        ? principal / months
+                        : principal * (monthlyRate * Math.pow(1 + monthlyRate, months)) / (Math.pow(1 + monthlyRate, months) - 1);
+
+                    for (let m = 1; m <= months; m++) {
+                        const interest = balance * monthlyRate;
+                        let principalPaid = pmt - interest;
+                        if (m === months) principalPaid = balance;
+                        balance = Math.max(0, balance - principalPaid);
+                        const payment = principalPaid + interest;
+
+                        totalInterest += interest;
+                        totalPayment += payment;
+                        cumPayment += payment;
+
+                        schedule.push({ month: m, payment, principal: principalPaid, interest, balance, cumPayment });
+                    }
+                } else {
+                    const fixedPrincipal = principal / months;
+                    for (let m = 1; m <= months; m++) {
+                        const interest = balance * monthlyRate;
+                        let principalPaid = fixedPrincipal;
+                        if (m === months) principalPaid = balance;
+                        const payment = principalPaid + interest;
+                        balance = Math.max(0, balance - principalPaid);
+
+                        totalInterest += interest;
+                        totalPayment += payment;
+                        cumPayment += payment;
+
+                        schedule.push({ month: m, payment, principal: principalPaid, interest, balance, cumPayment });
+                    }
+                }
+
+                return {
+                    firstPayment: schedule[0] ? schedule[0].payment : 0,
+                    lastPayment: schedule[schedule.length - 1] ? schedule[schedule.length - 1].payment : 0,
+                    totalPrincipal: principal,
+                    totalInterest,
+                    totalPayment,
+                    schedule
+                };
+            }
+
+            function calcBalloonSchedule(totalLoan, balloonAmount, annualRate, months, method) {
+                const monthlyRate = (annualRate / 100) / 12;
+                const amortizedPart = Math.max(0, totalLoan - balloonAmount);
+                const balloonMonthlyInterest = balloonAmount * monthlyRate;
+
+                const base = calcLoanSchedule(amortizedPart, annualRate, months, method);
+                const schedule = [];
+                let totalInterest = 0;
+                let totalPayment = 0;
+                let cumPayment = 0;
+
+                for (let m = 1; m <= months; m++) {
+                    const row = base.schedule[m - 1];
+                    const isLast = (m === months);
+                    const principalPaid = row.principal + (isLast ? balloonAmount : 0);
+                    const interestPaid = row.interest + balloonMonthlyInterest;
+                    const payment = principalPaid + interestPaid;
+                    const balance = row.balance + (isLast ? 0 : balloonAmount);
+
+                    totalInterest += interestPaid;
+                    totalPayment += payment;
+                    cumPayment += payment;
+
+                    schedule.push({ month: m, payment, principal: principalPaid, interest: interestPaid, balance, cumPayment });
+                }
+
+                return {
+                    regularMonthly: schedule[0] ? (method === 'spitzer' && months > 1 ? schedule[0].payment : base.schedule[0].payment + balloonMonthlyInterest) : 0,
+                    lastPayment: schedule[schedule.length - 1] ? schedule[schedule.length - 1].payment : 0,
+                    balloonAmount,
+                    totalPrincipal: totalLoan,
+                    totalInterest,
+                    totalPayment,
+                    schedule
+                };
+            }
+
+            function calcReverseLoan(monthlyPmt, annualRate, months) {
+                const monthlyRate = (annualRate / 100) / 12;
+                const principalPV = monthlyRate === 0
+                    ? monthlyPmt * months
+                    : monthlyPmt * (1 - Math.pow(1 + monthlyRate, -months)) / monthlyRate;
+
+                const base = calcLoanSchedule(principalPV, annualRate, months, 'spitzer');
+                return {
+                    principalPV,
+                    totalInterest: base.totalInterest,
+                    totalPayment: monthlyPmt * months,
+                    schedule: base.schedule
+                };
+            }
+
+            function calcYield(initial, monthlyDeposit, annualRate, years) {
+                const months = years * 12;
+                const monthlyRate = (annualRate / 100) / 12;
+                let balance = initial;
+                let totalDeposited = initial;
+                const yearlySchedule = [];
+
+                for (let m = 1; m <= months; m++) {
+                    balance = balance * (1 + monthlyRate) + monthlyDeposit;
+                    totalDeposited += monthlyDeposit;
+                    if (m % 12 === 0) {
+                        yearlySchedule.push({
+                            year: m / 12,
+                            deposited: totalDeposited,
+                            profit: balance - totalDeposited,
+                            balance
+                        });
+                    }
+                }
+
+                return {
+                    totalDeposited,
+                    totalProfit: balance - totalDeposited,
+                    finalValue: balance,
+                    yearlySchedule
+                };
+            }
+
+            function calcSalary(gross, creditPoints, pensionPct, studyPct, capStudyFund) {
+                const CREDIT_POINT_VALUE = 242;   // שווי נקודת זיכוי חודשית (₪)
+                const STUDY_EXEMPT_CAP = 15712;   // תקרת פטור לקרן השתלמות (₪)
+                const PENSION_CREDIT_CAP = 9700;  // תקרת שכר לזיכוי מס פנסיה (₪)
+
+                // Employee pension & study fund
+                const pension = gross * (pensionPct / 100);
+                const studyBase = capStudyFund ? Math.min(gross, STUDY_EXEMPT_CAP) : gross;
+                const studyFund = studyBase * (studyPct / 100);
+
+                // Monthly Israeli income tax brackets
+                const brackets = [
+                    { limit: 7010, rate: 0.10 },
+                    { limit: 10060, rate: 0.14 },
+                    { limit: 16150, rate: 0.20 },
+                    { limit: 22440, rate: 0.31 },
+                    { limit: 46690, rate: 0.35 },
+                    { limit: 60130, rate: 0.47 },
+                    { limit: Infinity, rate: 0.50 }
+                ];
+
+                let taxBeforeCredits = 0;
+                let prevLimit = 0;
+                for (let i = 0; i < brackets.length; i++) {
+                    const b = brackets[i];
+                    if (gross > prevLimit) {
+                        taxBeforeCredits += (Math.min(gross, b.limit) - prevLimit) * b.rate;
+                        prevLimit = b.limit;
+                    } else {
+                        break;
+                    }
+                }
+
+                const pointsCredit = creditPoints * CREDIT_POINT_VALUE;
+                const pensionEligible = Math.min(pension, PENSION_CREDIT_CAP * 0.07);
+                const pensionTaxCredit = pensionEligible * 0.35;
+
+                const incomeTax = Math.max(0, taxBeforeCredits - pointsCredit - pensionTaxCredit);
+
+                // Bituach Leumi & Health Insurance
+                const LOW_TIER = 7522;
+                const MAX_CAP = 49030;
+                const blBase = Math.min(gross, MAX_CAP);
+                const tier1 = Math.min(blBase, LOW_TIER);
+                const tier2 = Math.max(0, blBase - LOW_TIER);
+
+                const nationalInsurance = tier1 * 0.004 + tier2 * 0.07;
+                const healthInsurance = tier1 * 0.031 + tier2 * 0.05;
+                const blAndHealth = nationalInsurance + healthInsurance;
+
+                const totalSavings = pension + studyFund;
+                const totalTaxes = incomeTax + blAndHealth;
+                const totalDeductions = totalTaxes + totalSavings;
+                const net = Math.max(0, gross - totalDeductions);
+
+                return {
+                    gross,
+                    incomeTax,
+                    nationalInsurance,
+                    healthInsurance,
+                    blAndHealth,
+                    pension,
+                    studyFund,
+                    totalSavings,
+                    totalTaxes,
+                    totalDeductions,
+                    net,
+                    pointsCredit,
+                    pensionTaxCredit
+                };
+            }
+
+            // --- Chart Safe Render Helper ---
+            function renderChart(config, title, subtitle) {
+                document.getElementById('chart-title').textContent = title;
+                document.getElementById('chart-subtitle').textContent = subtitle;
+
+                const canvas = document.getElementById('mainChart');
+                if (!canvas) return;
+                const ctx = canvas.getContext('2d');
+
+                if (mainChartInstance) {
+                    mainChartInstance.destroy();
+                    mainChartInstance = null;
+                }
+
+                mainChartInstance = new Chart(ctx, config);
+            }
+
+            // --- UI Render Helpers ---
+            function renderSummaryCards(cards) {
+                const container = document.getElementById('summary-cards');
+                container.innerHTML = cards.map(c => `
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold text-slate-500">${c.label}</span>
+                            <span class="w-2.5 h-2.5 rounded-full ${c.dot}"></span>
+                        </div>
+                        <div class="text-2xl sm:text-3xl font-extrabold ${c.color || 'text-slate-900'}">${c.value}</div>
+                        ${c.sub ? `<p class="text-xs text-slate-400 mt-1.5">${c.sub}</p>` : ''}
+                    </div>
+                `).join('');
+            }
+
+            function renderAmortizationTable(schedule, title, subtitle) {
+                document.getElementById('table-title').textContent = title;
+                document.getElementById('table-subtitle').textContent = subtitle;
+                document.getElementById('table-head').innerHTML = `
+                    <tr>
+                        <th class="px-4 py-3 font-semibold text-xs">חודש</th>
+                        <th class="px-4 py-3 font-semibold text-xs">תשלום חודשי</th>
+                        <th class="px-4 py-3 font-semibold text-xs">ע"ח קרן</th>
+                        <th class="px-4 py-3 font-semibold text-xs">ע"ח ריבית</th>
+                        <th class="px-4 py-3 font-semibold text-xs">יתרת קרן</th>
+                    </tr>
+                `;
+                document.getElementById('table-body').innerHTML = schedule.map(r => `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="px-4 py-2.5 font-medium text-slate-700">${r.month}</td>
+                        <td class="px-4 py-2.5 font-bold text-slate-900">${formatCurrency(r.payment)}</td>
+                        <td class="px-4 py-2.5 text-sky-700 font-medium">${formatCurrency(r.principal)}</td>
+                        <td class="px-4 py-2.5 text-rose-600 font-medium">${formatCurrency(r.interest)}</td>
+                        <td class="px-4 py-2.5 text-slate-600">${formatCurrency(r.balance)}</td>
+                    </tr>
+                `).join('');
+            }
+
+            function renderYieldTable(yearlySchedule) {
+                document.getElementById('table-title').textContent = 'טבלת צמיחת ההשקעה (שנתית)';
+                document.getElementById('table-subtitle').textContent = 'השוואה בין סך ההפקדות לרווח מריבית דריבית';
+                document.getElementById('table-head').innerHTML = `
+                    <tr>
+                        <th class="px-4 py-3 font-semibold text-xs">שנה</th>
+                        <th class="px-4 py-3 font-semibold text-xs">סך הפקדות (קרן)</th>
+                        <th class="px-4 py-3 font-semibold text-xs">רווח מריבית דריבית</th>
+                        <th class="px-4 py-3 font-semibold text-xs">שווי תיק כולל</th>
+                    </tr>
+                `;
+                document.getElementById('table-body').innerHTML = yearlySchedule.map(r => `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="px-4 py-2.5 font-medium text-slate-700">שנה ${r.year}</td>
+                        <td class="px-4 py-2.5 text-sky-700 font-medium">${formatCurrency(r.deposited)}</td>
+                        <td class="px-4 py-2.5 text-emerald-600 font-medium">${formatCurrency(r.profit)}</td>
+                        <td class="px-4 py-2.5 font-bold text-slate-900">${formatCurrency(r.balance)}</td>
+                    </tr>
+                `).join('');
+            }
+
+            function renderPayslip(res) {
+                const pct = (v) => res.gross > 0 ? ((v / res.gross) * 100).toFixed(1) + '%' : '0.0%';
+                document.getElementById('payslip-body').innerHTML = `
+                    <div class="flex items-center justify-between py-2 border-b border-slate-100">
+                        <span class="font-bold text-slate-800">שכר ברוטו חודשי</span>
+                        <span class="font-extrabold text-slate-900 text-base">${formatCurrency(res.gross)}</span>
+                    </div>
+
+                    <div class="pt-1 text-xs font-bold text-slate-400">ניכויי חובה (מסים)</div>
+                    <div class="flex items-center justify-between py-1">
+                        <span class="text-slate-600">מס הכנסה <span class="text-xs text-slate-400">(${pct(res.incomeTax)})</span></span>
+                        <span class="font-semibold text-rose-600">-${formatCurrency(res.incomeTax)}</span>
+                    </div>
+                    <div class="flex items-center justify-between py-1">
+                        <span class="text-slate-600">ביטוח לאומי <span class="text-xs text-slate-400">(${pct(res.nationalInsurance)})</span></span>
+                        <span class="font-semibold text-rose-600">-${formatCurrency(res.nationalInsurance)}</span>
+                    </div>
+                    <div class="flex items-center justify-between py-1 border-b border-slate-100 pb-2.5">
+                        <span class="text-slate-600">דמי בריאות <span class="text-xs text-slate-400">(${pct(res.healthInsurance)})</span></span>
+                        <span class="font-semibold text-rose-600">-${formatCurrency(res.healthInsurance)}</span>
+                    </div>
+
+                    <div class="pt-1 text-xs font-bold text-slate-400">הפרשות לחיסכון (חלק עובד)</div>
+                    <div class="flex items-center justify-between py-1">
+                        <span class="text-slate-600">פנסיה עובד <span class="text-xs text-slate-400">(${pct(res.pension)})</span></span>
+                        <span class="font-semibold text-sky-700">-${formatCurrency(res.pension)}</span>
+                    </div>
+                    <div class="flex items-center justify-between py-1 border-b border-slate-100 pb-2.5">
+                        <span class="text-slate-600">קרן השתלמות עובד <span class="text-xs text-slate-400">(${pct(res.studyFund)})</span></span>
+                        <span class="font-semibold text-sky-700">-${formatCurrency(res.studyFund)}</span>
+                    </div>
+
+                    <div class="text-xs text-slate-500 pt-1">
+                        זיכויי מס שהופחתו: נקודות זיכוי ${formatCurrency(res.pointsCredit)} • זיכוי פנסיה ${formatCurrency(res.pensionTaxCredit)}
+                    </div>
+
+                    <div class="flex items-center justify-between bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3.5 mt-2">
+                        <div>
+                            <span class="block text-sm font-bold text-emerald-900">נטו בבנק (לתשלום)</span>
+                            <span class="text-xs text-emerald-700">${pct(res.net)} מהשכר ברוטו</span>
+                        </div>
+                        <span class="text-2xl sm:text-3xl font-extrabold text-emerald-700">${formatCurrency(res.net)}</span>
+                    </div>
+                `;
+            }
+
+            // --- Main Update Controller ---
+            function update() {
+                showError('');
+
+                const tableCard = document.getElementById('table-card');
+                const payslipCard = document.getElementById('payslip-card');
+
+                if (activeTab === 'salary') {
+                    tableCard.classList.add('hidden');
+                    payslipCard.classList.remove('hidden');
+
+                    const gross = safeParseNumber(document.getElementById('salary-gross').value);
+                    const points = safeParseNumber(document.getElementById('salary-points').value);
+                    const pensionPct = safeParseNumber(document.getElementById('salary-pension').value);
+                    const studyPct = safeParseNumber(document.getElementById('salary-study').value);
+                    const capStudy = document.getElementById('salary-study-cap').checked;
+
+                    const res = calcSalary(gross, points, pensionPct, studyPct, capStudy);
+
+                    renderSummaryCards([
+                        { label: 'שכר נטו בבנק', value: formatCurrency(res.net), dot: 'bg-emerald-500', color: 'text-emerald-700', sub: `${gross > 0 ? ((res.net / gross) * 100).toFixed(1) : '0'}% מתוך הברוטו` },
+                        { label: 'מס הכנסה', value: formatCurrency(res.incomeTax), dot: 'bg-rose-500', color: 'text-rose-600', sub: 'לאחר קיזוז נקודות וזיכוי פנסיה' },
+                        { label: 'ביטוח לאומי ובריאות', value: formatCurrency(res.blAndHealth), dot: 'bg-amber-500', color: 'text-amber-700', sub: `ב"ל: ${formatCurrency(res.nationalInsurance)} | בריאות: ${formatCurrency(res.healthInsurance)}` },
+                        { label: 'חסכונות (פנסיה + השתלמות)', value: formatCurrency(res.totalSavings), dot: 'bg-sky-500', color: 'text-sky-700', sub: 'חלק עובד בלבד' }
+                    ]);
+
+                    renderPayslip(res);
+
+                    renderChart({
+                        type: 'doughnut',
+                        data: {
+                            labels: ['נטו בבנק', 'מס הכנסה', 'ביטוח לאומי ובריאות', 'חסכונות (פנסיה והשתלמות)'],
+                            datasets: [{
+                                data: [res.net, res.incomeTax, res.blAndHealth, res.totalSavings],
+                                backgroundColor: ['#10b981', '#f43f5e', '#f59e0b', '#0284c7'],
+                                borderWidth: 2,
+                                borderColor: '#ffffff',
+                                hoverOffset: 6
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            cutout: '62%',
+                            plugins: {
+                                legend: {
+                                    position: 'bottom',
+                                    labels: { font: { family: 'Heebo', size: 12 }, padding: 14, usePointStyle: true }
+                                },
+                                tooltip: {
+                                    callbacks: {
+                                        label: (ctx) => ` ${ctx.label}: ${formatCurrency(ctx.raw)}`
+                                    }
+                                }
+                            }
+                        }
+                    }, 'חלוקת השכר ברוטו', 'נטו, מסים, ביטוח לאומי ובריאות וחסכונות');
+
+                    return;
+                }
+
+                tableCard.classList.remove('hidden');
+                payslipCard.classList.add('hidden');
+
+                if (activeTab === 'spitzer') {
+                    const amount = safeParseNumber(document.getElementById('spitzer-amount').value);
+                    const rate = safeParseNumber(document.getElementById('spitzer-rate').value);
+                    const months = safeParseInt(document.getElementById('spitzer-months').value, 1, 480);
+
+                    const res = calcLoanSchedule(amount, rate, months, spitzerMethod);
+                    const isEq = spitzerMethod === 'equal_principal';
+
+                    renderSummaryCards([
+                        {
+                            label: isEq ? 'החזר חודשי ראשון' : 'החזר חודשי קבוע',
+                            value: formatCurrency(res.firstPayment),
+                            dot: 'bg-sky-500',
+                            color: 'text-sky-700',
+                            sub: isEq ? `תשלום אחרון: ${formatCurrency(res.lastPayment)}` : 'שפיצר - החזר תקופתי שווה'
+                        },
+                        { label: 'סך ריבית', value: formatCurrency(res.totalInterest), dot: 'bg-rose-500', color: 'text-rose-600', sub: `${amount > 0 ? ((res.totalInterest / amount) * 100).toFixed(1) : '0'}% מגובה הקרן` },
+                        { label: 'סך תשלום (קרן + ריבית)', value: formatCurrency(res.totalPayment), dot: 'bg-slate-800', sub: `${months} חודשי החזר` },
+                        { label: 'קרן ההלוואה', value: formatCurrency(res.totalPrincipal), dot: 'bg-emerald-500', sub: isEq ? 'קרן בתשלומים שווים' : 'שיטת שפיצר' }
+                    ]);
+
+                    renderAmortizationTable(res.schedule, 'לוח סילוקין - הלוואה שפיצר', isEq ? 'קרן בתשלומים שווים' : 'החזרים תקופתיים שווים (שפיצר)');
+
+                    renderChart({
+                        type: 'line',
+                        data: {
+                            labels: res.schedule.map(r => `חודש ${r.month}`),
+                            datasets: [
+                                {
+                                    label: 'יתרת הקרן',
+                                    data: res.schedule.map(r => r.balance),
+                                    borderColor: '#0284c7',
+                                    backgroundColor: 'rgba(2, 132, 199, 0.12)',
+                                    fill: true,
+                                    tension: 0.25,
+                                    borderWidth: 2.5
+                                },
+                                {
+                                    label: 'תשלום מצטבר',
+                                    data: res.schedule.map(r => r.cumPayment),
+                                    borderColor: '#10b981',
+                                    backgroundColor: 'rgba(16, 185, 129, 0.08)',
+                                    fill: true,
+                                    tension: 0.25,
+                                    borderWidth: 2.5
+                                }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            interaction: { mode: 'index', intersect: false },
+                            plugins: {
+                                legend: { position: 'top', labels: { font: { family: 'Heebo', size: 12 }, usePointStyle: true } },
+                                tooltip: { callbacks: { label: (ctx) => ` ${ctx.dataset.label}: ${formatCurrency(ctx.raw)}` } }
+                            },
+                            scales: {
+                                x: { grid: { display: false }, ticks: { font: { family: 'Heebo' }, maxTicksLimit: 10 } },
+                                y: { grid: { color: '#f1f5f9' }, ticks: { font: { family: 'Heebo' }, callback: (v) => '₪' + (v >= 1000 ? (v / 1000).toFixed(0) + 'K' : v) } }
+                            }
+                        }
+                    }, 'יתרת הקרן ותשלום מצטבר', `${months} חודשי החזר`);
+
+                } else if (activeTab === 'balloon') {
+                    const total = safeParseNumber(document.getElementById('balloon-total').value);
+                    let balloon = safeParseNumber(document.getElementById('balloon-amount').value);
+                    const rate = safeParseNumber(document.getElementById('balloon-rate').value);
+                    const months = safeParseInt(document.getElementById('balloon-months').value, 1, 480);
+
+                    if (balloon > total) {
+                        showError('סכום הבלון גדול מסכום ההלוואה הכולל — הותאם אוטומטית לסכום ההלוואה.');
+                        balloon = total;
+                    }
+
+                    const res = calcBalloonSchedule(total, balloon, rate, months, balloonMethod);
+
+                    renderSummaryCards([
+                        { label: 'החזר חודשי שוטף', value: formatCurrency(res.regularMonthly), dot: 'bg-sky-500', color: 'text-sky-700', sub: 'כולל ריבית חודשית על הבלון' },
+                        { label: 'תשלום אחרון (כולל בלון)', value: formatCurrency(res.lastPayment), dot: 'bg-amber-500', color: 'text-amber-700', sub: `כולל פירעון בלון בסך ${formatCurrency(res.balloonAmount)}` },
+                        { label: 'סך ריבית', value: formatCurrency(res.totalInterest), dot: 'bg-rose-500', color: 'text-rose-600', sub: `${total > 0 ? ((res.totalInterest / total) * 100).toFixed(1) : '0'}% מגובה ההלוואה` },
+                        { label: 'סך תשלום כולל', value: formatCurrency(res.totalPayment), dot: 'bg-slate-800', sub: `${months} חודשי החזר` }
+                    ]);
+
+                    renderAmortizationTable(res.schedule, 'לוח סילוקין - שפיצר + בלון', 'בתשלום האחרון נפרע סכום הבלון בנוסף לתשלום השוטף');
+
+                    renderChart({
+                        type: 'line',
+                        data: {
+                            labels: res.schedule.map(r => `חודש ${r.month}`),
+                            datasets: [
+                                {
+                                    label: 'יתרת הקרן (כולל בלון)',
+                                    data: res.schedule.map(r => r.balance),
+                                    borderColor: '#0284c7',
+                                    backgroundColor: 'rgba(2, 132, 199, 0.12)',
+                                    fill: true,
+                                    tension: 0.2,
+                                    borderWidth: 2.5
+                                },
+                                {
+                                    label: 'תשלום מצטבר',
+                                    data: res.schedule.map(r => r.cumPayment),
+                                    borderColor: '#f59e0b',
+                                    backgroundColor: 'rgba(245, 158, 11, 0.08)',
+                                    fill: true,
+                                    tension: 0.2,
+                                    borderWidth: 2.5
+                                }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            interaction: { mode: 'index', intersect: false },
+                            plugins: {
+                                legend: { position: 'top', labels: { font: { family: 'Heebo', size: 12 }, usePointStyle: true } },
+                                tooltip: { callbacks: { label: (ctx) => ` ${ctx.dataset.label}: ${formatCurrency(ctx.raw)}` } }
+                            },
+                            scales: {
+                                x: { grid: { display: false }, ticks: { font: { family: 'Heebo' }, maxTicksLimit: 10 } },
+                                y: { grid: { color: '#f1f5f9' }, ticks: { font: { family: 'Heebo' }, callback: (v) => '₪' + (v >= 1000 ? (v / 1000).toFixed(0) + 'K' : v) } }
+                            }
+                        }
+                    }, 'יתרת הלוואה כולל בלון ותשלום מצטבר', `בלון בסך ${formatCurrency(balloon)}`);
+
+                } else if (activeTab === 'reverse') {
+                    const pmt = safeParseNumber(document.getElementById('reverse-pmt').value);
+                    const rate = safeParseNumber(document.getElementById('reverse-rate').value);
+                    const months = safeParseInt(document.getElementById('reverse-months').value, 1, 480);
+
+                    const res = calcReverseLoan(pmt, rate, months);
+
+                    renderSummaryCards([
+                        { label: 'סך הקרן המקורית (PV)', value: formatCurrency(res.principalPV), dot: 'bg-sky-500', color: 'text-sky-700', sub: 'הסכום שמתאים להחזר החודשי' },
+                        { label: 'סך הריבית ששולמה', value: formatCurrency(res.totalInterest), dot: 'bg-rose-500', color: 'text-rose-600', sub: `${res.totalPayment > 0 ? ((res.totalInterest / res.totalPayment) * 100).toFixed(1) : '0'}% מסך התשלומים` },
+                        { label: 'סך הכל תשלומים', value: formatCurrency(res.totalPayment), dot: 'bg-slate-800', sub: `${formatCurrency(pmt)} × ${months} חודשים` },
+                        { label: 'החזר חודשי קבוע', value: formatCurrency(pmt), dot: 'bg-emerald-500', sub: `בריבית שנתית של ${rate}%` }
+                    ]);
+
+                    renderAmortizationTable(res.schedule, 'לוח סילוקין משוחזר - מחשבון הפוך', 'חלוקה חודשית בין קרן לריבית');
+
+                    let cumP = 0, cumI = 0;
+                    const cumPrincipals = res.schedule.map(r => { cumP += r.principal; return cumP; });
+                    const cumInterests = res.schedule.map(r => { cumI += r.interest; return cumI; });
+
+                    renderChart({
+                        type: 'line',
+                        data: {
+                            labels: res.schedule.map(r => `חודש ${r.month}`),
+                            datasets: [
+                                {
+                                    label: 'קרן ששולמה (מצטבר)',
+                                    data: cumPrincipals,
+                                    borderColor: '#0284c7',
+                                    backgroundColor: 'rgba(2, 132, 199, 0.12)',
+                                    fill: true,
+                                    tension: 0.25,
+                                    borderWidth: 2.5
+                                },
+                                {
+                                    label: 'ריבית ששולמה (מצטבר)',
+                                    data: cumInterests,
+                                    borderColor: '#f43f5e',
+                                    backgroundColor: 'rgba(244, 63, 94, 0.1)',
+                                    fill: true,
+                                    tension: 0.25,
+                                    borderWidth: 2.5
+                                }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            interaction: { mode: 'index', intersect: false },
+                            plugins: {
+                                legend: { position: 'top', labels: { font: { family: 'Heebo', size: 12 }, usePointStyle: true } },
+                                tooltip: { callbacks: { label: (ctx) => ` ${ctx.dataset.label}: ${formatCurrency(ctx.raw)}` } }
+                            },
+                            scales: {
+                                x: { grid: { display: false }, ticks: { font: { family: 'Heebo' }, maxTicksLimit: 10 } },
+                                y: { grid: { color: '#f1f5f9' }, ticks: { font: { family: 'Heebo' }, callback: (v) => '₪' + (v >= 1000 ? (v / 1000).toFixed(0) + 'K' : v) } }
+                            }
+                        }
+                    }, 'הצטברות קרן מול ריבית', 'במהלך כל תקופת ההלוואה');
+
+                } else if (activeTab === 'yield') {
+                    const initial = safeParseNumber(document.getElementById('yield-initial').value);
+                    const monthly = safeParseNumber(document.getElementById('yield-monthly').value);
+                    const rate = safeParseNumber(document.getElementById('yield-rate').value);
+                    const years = safeParseInt(document.getElementById('yield-years').value, 1, 80);
+
+                    const res = calcYield(initial, monthly, rate, years);
+
+                    renderSummaryCards([
+                        { label: 'שווי סופי צפוי', value: formatCurrency(res.finalValue), dot: 'bg-emerald-500', color: 'text-emerald-700', sub: `לאחר ${years} שנים` },
+                        { label: 'רווח מריבית דריבית', value: formatCurrency(res.totalProfit), dot: 'bg-teal-500', color: 'text-teal-700', sub: `${res.totalDeposited > 0 ? ((res.totalProfit / res.totalDeposited) * 100).toFixed(1) : '0'}% תשואה מצטברת` },
+                        { label: 'סך הפקדות (קרן)', value: formatCurrency(res.totalDeposited), dot: 'bg-sky-500', sub: 'השקעה ראשונית + הפקדות חודשיות' },
+                        { label: 'מכפיל הון', value: `x${res.totalDeposited > 0 ? (res.finalValue / res.totalDeposited).toFixed(2) : '1.00'}`, dot: 'bg-slate-800', sub: 'יחס שווי סופי לסך הפקדות' }
+                    ]);
+
+                    renderYieldTable(res.yearlySchedule);
+
+                    renderChart({
+                        type: 'bar',
+                        data: {
+                            labels: res.yearlySchedule.map(r => `שנה ${r.year}`),
+                            datasets: [
+                                {
+                                    label: 'סך הפקדות',
+                                    data: res.yearlySchedule.map(r => r.deposited),
+                                    backgroundColor: '#0284c7',
+                                    borderRadius: 6
+                                },
+                                {
+                                    label: 'שווי תיק כולל',
+                                    data: res.yearlySchedule.map(r => r.balance),
+                                    backgroundColor: '#10b981',
+                                    borderRadius: 6
+                                }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            interaction: { mode: 'index', intersect: false },
+                            plugins: {
+                                legend: { position: 'top', labels: { font: { family: 'Heebo', size: 12 }, usePointStyle: true } },
+                                tooltip: { callbacks: { label: (ctx) => ` ${ctx.dataset.label}: ${formatCurrency(ctx.raw)}` } }
+                            },
+                            scales: {
+                                x: { grid: { display: false }, ticks: { font: { family: 'Heebo' } } },
+                                y: { grid: { color: '#f1f5f9' }, ticks: { font: { family: 'Heebo' }, callback: (v) => '₪' + (v >= 1000 ? (v / 1000).toFixed(0) + 'K' : v) } }
+                            }
+                        }
+                    }, 'השוואת סך הפקדות מול שווי התיק', `תשואה שנתית צפויה: ${rate}%`);
+                }
+            }
+
+            // --- Event Listeners ---
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    activeTab = this.dataset.tab;
+
+                    document.querySelectorAll('.tab-btn').forEach(b => {
+                        b.classList.remove('bg-sky-600', 'bg-emerald-600', 'text-white', 'shadow-sm', 'font-semibold');
+                        b.classList.add('bg-slate-800', 'font-medium');
+                        if (b.dataset.tab === 'salary') {
+                            b.classList.add('text-emerald-300');
+                            b.classList.remove('text-slate-300');
+                        } else {
+                            b.classList.add('text-slate-300');
+                            b.classList.remove('text-emerald-300');
+                        }
+                    });
+
+                    this.classList.remove('bg-slate-800', 'text-slate-300', 'text-emerald-300', 'font-medium');
+                    this.classList.add('text-white', 'shadow-sm', 'font-semibold');
+                    this.classList.add(activeTab === 'salary' ? 'bg-emerald-600' : 'bg-sky-600');
+
+                    document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+                    document.getElementById(`panel-${activeTab}`).classList.remove('hidden');
+
+                    update();
+                });
+            });
+
+            document.querySelectorAll('.method-btn').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    const group = this.dataset.group;
+                    const value = this.dataset.value;
+
+                    document.querySelectorAll(`.method-btn[data-group="${group}"]`).forEach(b => {
+                        b.classList.remove('bg-white', 'text-sky-700', 'shadow-sm', 'font-semibold');
+                        b.classList.add('text-slate-600', 'font-medium');
+                    });
+
+                    this.classList.add('bg-white', 'text-sky-700', 'shadow-sm', 'font-semibold');
+                    this.classList.remove('text-slate-600', 'font-medium');
+
+                    if (group === 'spitzer-method') spitzerMethod = value;
+                    if (group === 'balloon-method') balloonMethod = value;
+
+                    update();
+                });
+            });
+
+            document.querySelectorAll('.calc-input').forEach(input => {
+                const eventName = input.type === 'checkbox' ? 'change' : 'input';
+                input.addEventListener(eventName, function () {
+                    if (this.classList.contains('currency-input')) {
+                        formatCurrencyInput(this);
+                    } else if (this.classList.contains('decimal-input')) {
+                        formatDecimalInput(this);
+                    }
+                    update();
+                });
+            });
+
+            document.getElementById('toggle-table-btn').addEventListener('click', function () {
+                const wrapper = document.getElementById('table-wrapper');
+                const hidden = wrapper.classList.toggle('hidden');
+                this.textContent = hidden ? 'הצג טבלה' : 'הסתר טבלה';
+            });
+
+            window.addEventListener('DOMContentLoaded', update);
+        })();
+    </script>
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch((err) => {
+            console.error('SW registration failed:', err);
+          });
+        });
+      }
+    </script>
+</body>
+</html>
